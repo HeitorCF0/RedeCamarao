@@ -5,7 +5,9 @@ import { authUser } from '../../../../../userAuthMiddleware'
 
 import {
     registrationRateLimit,
-    loginRateLimit
+    loginRateLimit,
+    passwordRecoveryRateLimit,
+    passwordResetRateLimit
 } from '../../../../rateLimit/middleware';
 
 const router = Router();
@@ -17,6 +19,10 @@ router.post('/login', ...loginRateLimit, (req, res) => controllers.userControlle
 router.post('/refresh', (req, res) => controllers.userController.refresh(req, res));
 
 router.post('/logout', (req, res) => controllers.userController.logout(req, res));
+
+router.post('/forgot-password', ...passwordRecoveryRateLimit, (req, res) => controllers.userPasswordResetController.request(req, res));
+
+router.post('/reset-password', passwordResetRateLimit, (req, res) => controllers.userPasswordResetController.reset(req, res));
 
 router
     .route('/me')

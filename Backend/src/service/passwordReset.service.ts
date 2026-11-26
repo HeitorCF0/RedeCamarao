@@ -10,6 +10,7 @@ export class PasswordResetService {
         private readonly dao: PasswordResetDAOInterface,
         private sendEmail = sendPasswordResetEmail,
         private readConfig = readRecoveryEmailConfig,
+        private readonly resetPath = '/admin/redefinir-senha'
     ) {}
 
     async request(email: string): Promise<void> {
@@ -19,7 +20,7 @@ export class PasswordResetService {
         const admin = await this.dao.issue(email.trim().toLowerCase(), tokenHash);
         if (!admin) return;
         const link = new URL(config.frontendUrl);
-        link.hash = `/admin/redefinir-senha?token=${token}`;
+        link.hash = `${this.resetPath}?token=${token}`;
         try {
             await this.sendEmail(config, admin.email, link.href);
         } catch {

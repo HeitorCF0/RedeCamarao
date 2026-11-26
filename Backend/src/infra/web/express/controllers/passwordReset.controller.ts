@@ -5,7 +5,7 @@ import { PasswordResetService } from '../../../../service/passwordReset.service'
 export const recoveryMessage = 'Se este e-mail estiver associado a uma conta ativa, você receberá um link para redefinir sua senha. Confira também a pasta de spam.';
 
 export class PasswordResetController {
-    constructor(private service: PasswordResetService) {}
+    constructor(private service: PasswordResetService, private readonly cookieName = 'refreshToken', private readonly cookiePath = '/admin') {}
 
     async request(req: Request, res: Response): Promise<Response> {
         res.setHeader('Cache-Control', 'no-store');
@@ -37,7 +37,7 @@ export class PasswordResetController {
         try {
             if (!await this.service.reset(token, password)) return this.invalidLink(res);
             const secure = process.env.NODE_ENV === 'production' || process.env.VERCEL_ENV === 'production';
-            res.clearCookie('refreshToken', { httpOnly: true, secure, sameSite: secure ? 'none' : 'lax', path: '/admin' });
+            res.clearCookie(this.cookieName, { httpOnly: true, secure, sameSite: secure ? 'none' : 'lax', path: this.cookiePath });
             return res.status(200).json({ message: 'Senha alterada com sucesso. Entre com sua nova senha.' });
         } catch {
             console.error('Password reset failed. Check database availability.');

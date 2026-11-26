@@ -1,9 +1,9 @@
 import { UserController } from '../../infra/web/express/controllers/user.controller';
-
 import { UserDAOMySQL } from '../../infra/bd/mySql/user.MySQL.dao';
-
 import { UserRefreshTokenDAOMySQL } from '../../infra/bd/mySql/UserRefreshToken.MySQL.dao';
-
+import { UserPasswordResetDAOMySQL } from '../../infra/bd/mySql/userPasswordReset.MySQL.dao';
+import { PasswordResetService } from '../../service/passwordReset.service';
+import { PasswordResetController } from '../../infra/web/express/controllers/passwordReset.controller';
 
 import { CreateUser } from '../../application/usecase/user/CreateUserCase';
 import { SearchByEmailUser } from '../../application/usecase/user/SearchUserByEmailUseCase';
@@ -60,3 +60,18 @@ export const userController = new UserController(
     deleteByToken,
     deleteByUserId
 );
+
+const userPasswordResetDAO = new UserPasswordResetDAOMySQL();
+const userPasswordResetService = new PasswordResetService(
+    userPasswordResetDAO,
+    undefined,
+    undefined,
+    '/redefinir-senha'
+);
+
+export const userPasswordResetController =
+    new PasswordResetController(
+        userPasswordResetService,
+        'userRefreshToken',
+        '/users'
+    );
