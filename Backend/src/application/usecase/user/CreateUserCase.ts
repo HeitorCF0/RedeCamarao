@@ -1,53 +1,82 @@
 import { ApplicationError } from '../../errors/ApplicationError';
-import { User } from "../../../domain/model/user";
+import { User, UserType } from "../../../domain/model/user";
 import { UserDAOInterface } from "../../../domain/interfaces/user/UserDAOInterface";
 import { UserCreateDTO } from "../../dto/userDTO/UserCreateDTO";
 import { UseCase } from "../useCase";
 import { PasswordCrypto } from "../../../service/passwordCrypto";
 import { SearchByEmailUser } from "./SearchUserByEmailUseCase";
 
-export class CreateUser implements UseCase<UserCreateDTO, null>{
-    constructor(private readonly userDAO: UserDAOInterface){}
+export class CreateUser implements UseCase<UserCreateDTO, null> {
+
+    constructor(private readonly userDAO: UserDAOInterface) {}
 
     public async execute(userCreateDTO: UserCreateDTO): Promise<any> {
+
         try {
-        const searchByEmailUser = new SearchByEmailUser(this.userDAO);
+            const searchByEmailUser = new SearchByEmailUser(this.userDAO);
 
-        if (
-            !userCreateDTO.name ||
-            !userCreateDTO.email ||
-            !userCreateDTO.password ||
-            !userCreateDTO.userType ||
-            !userCreateDTO.cpf_cnpj
-        ) {
-            throw new ApplicationError('INVALID_DATA', 'Invalid user data');
-        }
+            if (
+                !userCreateDTO.name ||
+                !userCreateDTO.email ||
+                !userCreateDTO.password ||
+                !userCreateDTO.userType ||
+                !userCreateDTO.cpf_cnpj
+            ) {
+                throw new ApplicationError(
+                    'INVALID_DATA',
+                    'Invalid user data'
+                );
+            }
 
-        const email = userCreateDTO.email.trim().toLowerCase();
-        const existingUser = await searchByEmailUser.execute(email);
-        if (existingUser) {
-            throw new ApplicationError('EMAIL_ALREADY_EXISTS', 'User with this email already exists');
-        }
+            // Localização obrigatória apenas para produtores
+            if (
+                userCreateDTO.userType === UserType.PRODUCER &&
+                !userCreateDTO.location?.trim()
+            ) {
+                throw new ApplicationError(
+                    'INVALID_DATA',
+                    'Location is required for producers'
+                );
+            }
 
-        const hashedPassword = await PasswordCrypto.hashPassword(userCreateDTO.password);
-        const user = User.construct({
-        name: userCreateDTO.name,
-        email,
-        password: hashedPassword,
-        userType: userCreateDTO.userType,
-        cpf_cnpj: userCreateDTO.cpf_cnpj,
-        description: userCreateDTO.description,
-        location: userCreateDTO.location,
-        phone: userCreateDTO.phone,
-        whatsapp: userCreateDTO.whatsapp,
-        businessHours: userCreateDTO.businessHours
-});
+            const email = userCreateDTO.email.trim().toLowerCase();
 
-        await this.userDAO.register(user)
+            const existingUser = await searchByEmailUser.execute(email);
+
+            if (existingUser) {
+                throw new ApplicationError(
+                    'EMAIL_ALREADY_EXISTS',
+                    'User with this email already exists'
+                );
+            }
+
+            const hashedPassword = await PasswordCrypto.hashPassword(
+                userCreateDTO.password
+            );
+
+            const user = User.construct({
+                name: userCreateDTO.name,
+                email,
+                password: hashedPassword,
+                userType: userCreateDTO.userType,
+                cpf_cnpj: userCreateDTO.cpf_cnpj,
+                description: userCreateDTO.description,
+                location: userCreateDTO.location,
+                phone: userCreateDTO.phone,
+                whatsapp: userCreateDTO.whatsapp,
+                businessHours: userCreateDTO.businessHours
+            });
+
+            await this.userDAO.register(user);
+
         } catch (error: any) {
-            if (error instanceof ApplicationError || error.code === 'ER_DUP_ENTRY') throw error;
+
+            if (
+                error instanceof ApplicationError ||
+                error.code === 'ER_DUP_ENTRY'
+            ) throw error;
+
             throw new Error('Erro registrando usuário: ' + error.message);
         }
     }
 }
-

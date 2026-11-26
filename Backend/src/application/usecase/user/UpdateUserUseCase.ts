@@ -1,9 +1,10 @@
 import { ApplicationError } from '../../errors/ApplicationError';
 import { UserDAOInterface, UserUpdateData } from "../../../domain/interfaces/user/UserDAOInterface";
-import { UseCase } from "../useCase";
+import { UseCase} from "../useCase";
 import { PasswordCrypto } from "../../../service/passwordCrypto";
 import { SearchByEmailUser } from "./SearchUserByEmailUseCase";
 import { SearchByIdUser } from "./SearchUserByIdUseCase";
+import { UserType } from "../../../domain/model/user";
 
 export class UpdateUser implements UseCase<{ id: string; data: UserUpdateData }, void> {
     constructor(private readonly userDAO: UserDAOInterface) {}
@@ -15,6 +16,18 @@ export class UpdateUser implements UseCase<{ id: string; data: UserUpdateData },
             throw new ApplicationError('USER_NOT_FOUND', 'Usuário não encontrado');
         }
 
+        const location = data.location !== undefined
+            ? data.location
+            : existingUser.location;
+        if (
+            existingUser.userType === UserType.PRODUCER &&
+            !location?.trim()
+        ) {
+            throw new ApplicationError(
+                'INVALID_DATA',
+                'Location is required for producers'
+            );
+        }
         if (data.email !== undefined) {
             const searchByEmailUser = new SearchByEmailUser(this.userDAO);
             const userWithEmail = await searchByEmailUser.execute(data.email);

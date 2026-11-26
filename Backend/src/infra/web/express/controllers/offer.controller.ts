@@ -162,6 +162,9 @@ export class OfferController {
                 return res.status(400).json({ error: 'Invalid user ID' });
             }
 
+            if (req.user.userId !== userId) {
+                return res.status(403).json({ error: 'Você não pode gerenciar ofertas de outro usuário' });
+}
             const offers = await this.listOffersByUserId.execute(userId);
             return res.status(200).json(offers);
         } catch (error: unknown) {

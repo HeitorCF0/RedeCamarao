@@ -5,6 +5,7 @@ export class UserCreateDTO {
 
     @IsNotEmpty()
     @IsString()
+    @Matches(/\S/)
     @MaxLength(255)
     name!: string;
 
@@ -37,19 +38,20 @@ export class UserCreateDTO {
 
     @IsOptional()
     @IsString()
+    @Matches(/\S/)
     @MaxLength(255)
     location?: string;
 
     @IsOptional()
     @IsString()
     @MaxLength(20)
-    @Matches(/^\+?[\d()\s-]{10,20}$/)
+    @Matches(/^\+?(?:55[\s-]?)?(?:\(\d{2}\)|\d{2})[\s-]?\d{4,5}-?\d{4}$/, { message: 'Informe um número de telefone válido com DDD'})
     phone?: string;
 
     @IsOptional()
     @IsString()
     @MaxLength(20)
-    @Matches(/^\+?[\d()\s-]{10,20}$/)
+    @Matches(/^\+?(?:55[\s-]?)?(?:\(\d{2}\)|\d{2})[\s-]?\d{4,5}-?\d{4}$/, { message: 'Informe um número de telefone válido com DDD'})
     whatsapp?: string;
 
     @IsOptional()

@@ -23,6 +23,8 @@ export class ListOffersByUserId implements UseCase<string, OfferSearchByUserIdDT
             size: offer.size,
             price: offer.price,
             weight: offer.weight,
+            minimumQuantity: offer.minimumQuantity,
+            maximumQuantity: offer.maximumQuantity,
             location: offer.location,
             startDate: offer.startDate,
             endDate: offer.endDate,

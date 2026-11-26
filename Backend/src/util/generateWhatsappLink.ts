@@ -3,7 +3,11 @@ export const generateWhatsAppLink = (
     producerName: string
 ): string | null => {
 
-    const number = phone.replace(/\D/g, '');
+    let number = phone.replace(/\D/g, '');
+
+    if (number.length === 10 || number.length === 11) {
+        number = '55' + number;
+    }
 
     if (!/^55\d{10,11}$/.test(number)) {
         return null;

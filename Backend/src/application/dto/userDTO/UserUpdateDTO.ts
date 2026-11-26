@@ -1,19 +1,20 @@
-import {IsOptional, IsString, IsEmail, IsNotEmpty, Matches, MinLength, MaxLength} from 'class-validator';
+import {IsOptional, IsString, IsEmail, IsNotEmpty, Matches, MinLength, MaxLength, ValidateIf} from 'class-validator';
 
 export class UserUpdateDTO {
 
-    @IsOptional()
+    @ValidateIf((_object, value) => value !== undefined)
     @IsNotEmpty()
     @IsString()
+    @Matches(/\S/)
     @MaxLength(255)
     name?: string;
 
-    @IsOptional()
+    @ValidateIf((_object, value) => value !== undefined)
     @IsEmail()
     @MaxLength(320)
     email?: string;
 
-    @IsOptional()
+    @ValidateIf((_object, value) => value !== undefined)
     @IsNotEmpty()
     @IsString()
     @MinLength(8)
@@ -33,13 +34,13 @@ export class UserUpdateDTO {
     @IsOptional()
     @IsString()
     @MaxLength(20)
-    @Matches(/^\+?[\d()\s-]{10,20}$/)
+    @Matches(/^\+?(?:55[\s-]?)?(?:\(\d{2}\)|\d{2})[\s-]?\d{4,5}-?\d{4}$/, { message: 'Informe um número de telefone válido com DDD'})
     phone?: string | null;
 
     @IsOptional()
     @IsString()
     @MaxLength(20)
-    @Matches(/^\+?[\d()\s-]{10,20}$/)
+    @Matches(/^\+?(?:55[\s-]?)?(?:\(\d{2}\)|\d{2})[\s-]?\d{4,5}-?\d{4}$/, { message: 'Informe um número de telefone válido com DDD'})
     whatsapp?: string | null;
 
     @IsOptional()
