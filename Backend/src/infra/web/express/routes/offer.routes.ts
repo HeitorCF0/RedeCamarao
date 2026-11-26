@@ -7,6 +7,7 @@ const router = Router();
 router.post('/create', authUser, (req, res) => controllers.offerController.create(req, res));
 router.get('/search', authUser, (req, res) => controllers.offerController.search(req, res));
 router.get('/user/:userId', authUser, (req, res) => controllers.offerController.listByUserId(req, res));
+router.get('/:id', authUser, (req, res) => controllers.offerController.searchById(req, res));
 router.patch('/:id', authUser, (req, res) => controllers.offerController.update(req, res));
 router.delete('/:id', authUser, (req, res) => controllers.offerController.delete(req, res));
 

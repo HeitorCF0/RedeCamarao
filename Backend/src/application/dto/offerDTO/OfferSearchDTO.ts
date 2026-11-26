@@ -8,6 +8,8 @@ export class OfferSearchDTO {
     size: string;
     price: number;
     weight: number;
+    minimumQuantity: number;
+    maximumQuantity: number;
     location: string;
     startDate: Date;
     endDate: Date;

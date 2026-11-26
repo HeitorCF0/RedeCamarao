@@ -1,5 +1,5 @@
 import { connection } from '../../../util/connection';
-import { OfferDAOInterface, OfferUpdateData } from '../../../domain/interfaces/offer/OfferDAOInterface';
+import { OfferDAOInterface, OfferUpdateData, OfferFilters } from '../../../domain/interfaces/offer/OfferDAOInterface';
 import { Offer, OfferStatus } from '../../../domain/model/offer';
 import type { propsOffer } from '../../../domain/model/offer';
 import type { ResultSetHeader, RowDataPacket } from 'mysql2';
@@ -25,13 +25,65 @@ const reconstructOffer = (row: RowDataPacket & propsOffer): Offer => Offer.recon
 });
 
 export class OfferDAOMySQL implements OfferDAOInterface {
-    public async search(): Promise<Offer[]> {
-        const [rows] = await connection.query<(RowDataPacket & propsOffer)[]>(
-            `SELECT ${offerColumns} FROM offers ORDER BY createdAt DESC, id DESC`
-        );
+    public async search(filters: OfferFilters = {}): Promise<Offer[]> {
+    let sql = `
+        SELECT ${offerColumns}
+        FROM offers
+        WHERE status = 'ATIVO'
+        AND start_availability_date <= CURRENT_DATE
+        AND end_availability_date >= CURRENT_DATE
+    `;
 
-        return rows.map(reconstructOffer);
+    const values: (string | number)[] = [];
+
+    if (filters.search !== undefined) {
+
+        sql += ` AND (
+            title LIKE ?
+            OR description LIKE ?
+            OR type LIKE ?
+        )`;
+
+        const search = `%${filters.search.trim()}%`;
+
+        values.push(search, search, search);
     }
+
+    if (filters.location !== undefined) {
+        sql += ' AND location LIKE ?';
+        values.push(`%${filters.location.trim()}%`);
+    }
+
+    if (filters.minPrice !== undefined) {
+        sql += ' AND price >= ?';
+        values.push(filters.minPrice);
+    }
+
+    if (filters.maxPrice !== undefined) {
+        sql += ' AND price <= ?';
+        values.push(filters.maxPrice);
+    }
+
+    if (filters.size !== undefined) {
+        sql += ' AND size = ?';
+        values.push(filters.size.trim());
+    }
+
+    if (filters.quantity !== undefined) {
+        sql += ` AND min_quantity <= ?
+                 AND max_quantity >= ?`;
+
+        values.push(filters.quantity, filters.quantity);
+    }
+
+    sql += ' ORDER BY createdAt DESC, id DESC';
+
+    const [rows] = await connection.query<
+        (RowDataPacket & propsOffer)[]
+    >(sql, values);
+
+    return rows.map(reconstructOffer);
+}
 
     public async listByUserId(userId: string): Promise<Offer[]> {
         const [rows] = await connection.query<(RowDataPacket & propsOffer)[]>(

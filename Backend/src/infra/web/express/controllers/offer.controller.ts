@@ -10,32 +10,97 @@ import { OfferUpdateDTO } from '../../../../application/dto/offerDTO/OfferUpdate
 import { UpdateOffer } from '../../../../application/usecase/offer/UpdateOfferUseCase';
 import { SearchOffer } from '../../../../application/usecase/offer/SearchOfferUseCase';
 import { DeleteOffer } from '../../../../application/usecase/offer/DeleteOfferUseCase';
+import { OfferFilterDTO } from '../../../../application/dto/offerDTO/OfferFilterDTO';
+import { SearchOfferById } from '../../../../application/usecase/offer/SearchOfferByIdUseCase';
 
 export class OfferController {
     constructor(
-        private readonly createOffer: CreateOffer,
-        private readonly listOffersByUserId: ListOffersByUserId,
-        private readonly updateOffer: UpdateOffer,
-        private readonly searchOffer: SearchOffer,
-        private readonly deleteOffer: DeleteOffer
+    private readonly createOffer: CreateOffer,
+    private readonly listOffersByUserId: ListOffersByUserId,
+    private readonly updateOffer: UpdateOffer,
+    private readonly searchOffer: SearchOffer,
+    private readonly deleteOffer: DeleteOffer,
+    private readonly searchOfferById: SearchOfferById
     ) {}
 
-    public async search(req: UserAuthRequest, res: Response): Promise<Response> {
+    public async search(req: UserAuthRequest,res: Response): Promise<Response> {
+    try {
+        if (!req.user?.userId) {
+            return res.status(401).json({
+                error: 'Unauthorized'
+            });
+        }
+
+        if (Object.values(req.query).some(value =>
+            typeof value !== 'string' || !value.trim()
+        )) {
+            return res.status(400).json({
+                error: 'Filtros inválidos'
+            });
+        }
+
+        const filters = plainToInstance(
+            OfferFilterDTO,
+            req.query
+        );
+
+        const errors = await validate(filters, {
+            whitelist: true,
+            forbidNonWhitelisted: true
+        });
+
+        if (errors.length > 0) {
+            return res.status(400).json({ errors });
+        }
+
+        const offers = await this.searchOffer.execute(filters);
+
+        return res.status(200).json(offers);
+
+    } catch (error: unknown) {
+        const response = applicationErrorResponse(error, res);
+        if (response) return response;
+        console.error('Error searching offers:', error);
+        return res.status(500).json({
+            error: 'Error searching offers'
+        });
+    }
+}
+
+    public async searchById(req: UserAuthRequest, res: Response): Promise<Response> {
         try {
             if (!req.user?.userId) {
                 return res.status(401).json({ error: 'Unauthorized' });
             }
+            const id = req.params.id;
 
-            const offers = await this.searchOffer.execute();
-            return res.status(200).json(offers);
-        } catch (error: unknown) {
-            const response = applicationErrorResponse(error, res);
-            if (response) return response;
-
-            console.error('Error searching offers:', error);
-            return res.status(500).json({ error: 'Error searching offers' });
+        if (
+            typeof id !== 'string' ||
+            !id.trim() ||
+            id.length > 36
+        ) {
+            return res.status(400).json({
+                error: 'ID da oferta inválido'
+            });
         }
+
+        const offer = await this.searchOfferById.execute(id);
+
+        return res.status(200).json(offer);
+
+    } catch (error: unknown) {
+
+        const response = applicationErrorResponse(error, res);
+
+        if (response) return response;
+
+        console.error('Erro ao buscar oferta:', error);
+
+        return res.status(500).json({
+            error: 'Erro ao buscar oferta'
+        });
     }
+}
 
     public async delete(req: UserAuthRequest, res: Response): Promise<Response> {
         try {
