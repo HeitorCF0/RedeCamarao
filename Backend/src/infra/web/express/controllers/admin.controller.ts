@@ -74,7 +74,7 @@ export class AdminController {
 
             const admin = await this.searchByEmailAdmin.execute(adminLoginDTO.email);
 
-            if (!admin  || !admin.password  || !(await PasswordCrypto.verifyPassword(adminLoginDTO.password, admin.password))) {
+            if (!admin  || !admin.active || !admin.password  || !(await PasswordCrypto.verifyPassword(adminLoginDTO.password, admin.password))) {
                 return res.status(401).json({error: 'Invalid email or password'});
             }
 

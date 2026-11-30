@@ -11,10 +11,27 @@ CREATE TABLE `users` (
     `WhatsApp` VARCHAR(20) DEFAULT NULL,
     `businessHours` VARCHAR(255) DEFAULT NULL,
     `createdAt` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    `updatedAt` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    `updatedAt` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
     UNIQUE KEY `users_unique` (`email`)
 ) engine = InnoDB default CHARSET = utf8mb4 collate = utf8mb4_general_ci;
+
+
+CREATE TABLE `user_password_reset_tokens` (
+    `userId` CHAR(36) NOT NULL,
+    `tokenHash` CHAR(64) NOT NULL,
+    `passwordHashAtRequest` VARCHAR(255) NOT NULL,
+    `emailAtRequest` VARCHAR(320) NOT NULL,
+    `createdAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `expiresAt` DATETIME NOT NULL,
+    PRIMARY KEY (`userId`),
+    UNIQUE KEY `user_password_reset_tokens_hash_unique` (`tokenHash`),
+    CONSTRAINT `user_password_reset_tokens_user_FK`
+        FOREIGN KEY (`userId`) REFERENCES `users` (`id`)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_general_ci;
 
 CREATE TABLE user_refresh_tokens (
     id char(36) not null,

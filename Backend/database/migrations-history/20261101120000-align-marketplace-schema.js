@@ -61,6 +61,7 @@ module.exports = {
     await addMissingColumns(queryInterface, 'users', {
       description: { type: Sequelize.STRING(2000), allowNull: false, defaultValue: '' },
       location: { type: Sequelize.STRING(255), allowNull: false, defaultValue: '' },
+      phone: { type: Sequelize.STRING(20), allowNull: true, defaultValue: null },
       WhatsApp: { type: Sequelize.STRING(20), allowNull: false, defaultValue: '' },
       businessHours: { type: Sequelize.STRING(255), allowNull: false, defaultValue: '' }
     });
@@ -208,7 +209,7 @@ module.exports = {
     await queryInterface.changeColumn('users', 'user_type', {
       type: Sequelize.ENUM('PRODUTOR', 'REVENDEDOR', 'COMPRADOR'), allowNull: false
     });
-    for (const column of ['CPF_CNPJ', 'description', 'location', 'WhatsApp', 'businessHours']) {
+    for (const column of ['CPF_CNPJ', 'description', 'location', 'phone', 'WhatsApp', 'businessHours']) {
       await queryInterface.removeColumn('users', column);
     }
     await queryInterface.dropTable('user_refresh_tokens');
