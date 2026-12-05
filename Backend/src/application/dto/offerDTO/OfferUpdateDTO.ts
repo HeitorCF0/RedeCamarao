@@ -21,22 +21,31 @@ export class OfferUpdateDTO implements OfferUpdateData {
 
     @ValidateIf((_object, value) => value !== undefined)
     @IsNumber({ maxDecimalPlaces: 2 })
+    @Min(0.01)
+    @Max(99999999.99)
     price?: number;
 
     @ValidateIf((_object, value) => value !== undefined)
     @IsNumber({ maxDecimalPlaces: 2 })
+    @Min(0.01)
+    @Max(99999999.99)
     weight?: number;
 
     @ValidateIf((_object, value) => value !== undefined)
     @IsNumber({ maxDecimalPlaces: 2 })
+    @Min(0.01)
+    @Max(99999999.99)
     maximumQuantity?: number;
 
     @ValidateIf((_object, value) => value !== undefined)
     @IsNumber({ maxDecimalPlaces: 2 })
+    @Min(0.01)
+    @Max(99999999.99)
     minimumQuantity?: number;
 
     @ValidateIf((_object, value) => value !== undefined)
     @IsString()
+    @MaxLength(255)
     location?: string;
 
     @ValidateIf((_object, value) => value !== undefined)
