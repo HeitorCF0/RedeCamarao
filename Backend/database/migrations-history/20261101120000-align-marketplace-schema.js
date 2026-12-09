@@ -62,7 +62,7 @@ module.exports = {
       description: { type: Sequelize.STRING(2000), allowNull: false, defaultValue: '' },
       location: { type: Sequelize.STRING(255), allowNull: false, defaultValue: '' },
       phone: { type: Sequelize.STRING(20), allowNull: true, defaultValue: null },
-      WhatsApp: { type: Sequelize.STRING(20), allowNull: false, defaultValue: '' },
+      whatsapp: { type: Sequelize.STRING(20), allowNull: false, defaultValue: '' },
       businessHours: { type: Sequelize.STRING(255), allowNull: false, defaultValue: '' }
     });
 
@@ -85,7 +85,7 @@ module.exports = {
         LEFT JOIN \`${PROFILE_ARCHIVE}\` archived ON archived.id = p.id WHERE archived.id IS NULL`);
       await sql(`UPDATE users u JOIN profiles p ON p.userId = u.id
         SET u.location = IF(u.location = '', p.location, u.location),
-            u.WhatsApp = IF(u.WhatsApp = '', COALESCE(p.whatsapp, ''), u.WhatsApp),
+            u.whatsapp = IF(u.whatsapp = '', COALESCE(p.whatsapp, ''), u.whatsapp),
             u.updatedAt = u.updatedAt`);
       await queryInterface.dropTable('profiles');
     }
@@ -177,13 +177,13 @@ module.exports = {
       }, await relatedTableOptions(queryInterface, 'users'));
       if (await hasTable(queryInterface, PROFILE_ARCHIVE)) {
         await sql(`INSERT INTO profiles (id, userId, name, location, phone, whatsapp)
-          SELECT p.id, p.userId, p.name, u.location, p.phone, NULLIF(u.WhatsApp, '')
+          SELECT p.id, p.userId, p.name, u.location, p.phone, NULLIF(u.whatsapp, '')
           FROM \`${PROFILE_ARCHIVE}\` p JOIN users u ON u.id = p.userId`);
       }
       await sql(`INSERT INTO profiles (id, userId, name, location, phone, whatsapp)
-        SELECT UUID(), u.id, u.name, u.location, '', NULLIF(u.WhatsApp, '') FROM users u
+        SELECT UUID(), u.id, u.name, u.location, '', NULLIF(u.whatsapp, '') FROM users u
         LEFT JOIN profiles p ON p.userId = u.id WHERE p.id IS NULL
-          AND (u.location <> '' OR u.WhatsApp <> '')`);
+          AND (u.location <> '' OR u.whatsapp <> '')`);
     }
 
     await addMissingColumns(queryInterface, 'offers', {
@@ -209,7 +209,7 @@ module.exports = {
     await queryInterface.changeColumn('users', 'user_type', {
       type: Sequelize.ENUM('PRODUTOR', 'REVENDEDOR', 'COMPRADOR'), allowNull: false
     });
-    for (const column of ['CPF_CNPJ', 'description', 'location', 'phone', 'WhatsApp', 'businessHours']) {
+    for (const column of ['CPF_CNPJ', 'description', 'location', 'phone', 'whatsapp', 'businessHours']) {
       await queryInterface.removeColumn('users', column);
     }
     await queryInterface.dropTable('user_refresh_tokens');

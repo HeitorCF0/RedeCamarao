@@ -71,7 +71,7 @@ module.exports = {
                 defaultValue: null
             },
 
-            WhatsApp: {
+            whatsapp: {
                 type: Sequelize.STRING(20),
                 allowNull: true,
                 defaultValue: null

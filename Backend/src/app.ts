@@ -34,6 +34,17 @@ app.use((req, res, next) => {
 
 app.use(express.json());
 
+app.use((error: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (error instanceof SyntaxError && 'body' in error) {
+        return res.status(400).json({
+            error: 'JSON inválido',
+            code: 'INVALID_JSON'
+        });
+    }
+
+    next(error);
+});
+
 app.use((req, _res, next) => {
     const cookieHeader = req.headers.cookie || '';
     (req as typeof req & { cookies: Record<string, string> }).cookies = Object.fromEntries(

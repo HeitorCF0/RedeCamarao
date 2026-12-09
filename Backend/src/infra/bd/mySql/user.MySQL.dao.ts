@@ -15,7 +15,7 @@ const userColumns = `
     description,
     location,
     phone,
-    WhatsApp AS whatsapp,
+    whatsapp,
     businessHours,
     createdAt
 `;
@@ -36,7 +36,7 @@ export class UserDAOMySQL implements UserDAOInterface {
                 description,
                 location,
                 phone,
-                WhatsApp,
+                whatsapp,
                 businessHours,
                 createdAt
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -136,7 +136,7 @@ export class UserDAOMySQL implements UserDAOInterface {
         }
 
         if (data.whatsapp !== undefined) {
-            fields.push('WhatsApp = ?');
+            fields.push('whatsapp = ?');
             values.push(data.whatsapp);
         }
 
